@@ -2,7 +2,7 @@ import uuid
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from sqlalchemy.orm import Session
-from app.database import get_db
+from app.database import get_db, SessionLocal
 from app.models.user import User
 from app.models.project import Project
 from app.models.run import WorkflowRun
@@ -14,6 +14,27 @@ from app.workflows.project_planning import ProjectPlanningWorkflow
 from app.workflows.code_generation import CodeGenerationWorkflow
 
 router = APIRouter(prefix="/projects/{project_id}/workflows", tags=["Workflows"])
+
+def run_requirements_in_background(run_id: str, project_id: str):
+    db_session = SessionLocal()
+    try:
+        RequirementGatheringWorkflow.run(db_session, run_id, project_id)
+    finally:
+        db_session.close()
+
+def run_planning_in_background(run_id: str, project_id: str):
+    db_session = SessionLocal()
+    try:
+        ProjectPlanningWorkflow.run(db_session, run_id, project_id)
+    finally:
+        db_session.close()
+
+def run_codegen_in_background(run_id: str, project_id: str):
+    db_session = SessionLocal()
+    try:
+        CodeGenerationWorkflow.run(db_session, run_id, project_id)
+    finally:
+        db_session.close()
 
 @router.post("/requirements", response_model=WorkflowRunResponse, status_code=status.HTTP_202_ACCEPTED)
 def trigger_requirements_workflow(
@@ -37,8 +58,8 @@ def trigger_requirements_workflow(
     db.commit()
     db.refresh(run)
 
-    # Run in background
-    background_tasks.add_task(RequirementGatheringWorkflow.run, db, run_id, project_id)
+    # Run in background with dedicated DB session
+    background_tasks.add_task(run_requirements_in_background, run_id, project_id)
     return run
 
 @router.post("/planning", response_model=WorkflowRunResponse, status_code=status.HTTP_202_ACCEPTED)
@@ -74,7 +95,7 @@ def trigger_planning_workflow(
     db.commit()
     db.refresh(run)
 
-    background_tasks.add_task(ProjectPlanningWorkflow.run, db, run_id, project_id)
+    background_tasks.add_task(run_planning_in_background, run_id, project_id)
     return run
 
 @router.post("/codegen", response_model=WorkflowRunResponse, status_code=status.HTTP_202_ACCEPTED)
@@ -99,7 +120,7 @@ def trigger_codegen_workflow(
     db.commit()
     db.refresh(run)
 
-    background_tasks.add_task(CodeGenerationWorkflow.run, db, run_id, project_id)
+    background_tasks.add_task(run_codegen_in_background, run_id, project_id)
     return run
 
 @router.get("/runs/{run_id}", response_model=WorkflowRunResponse)
