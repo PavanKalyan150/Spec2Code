@@ -1,6 +1,6 @@
-# AI Agent Factory v2 — FastAPI + SQLAlchemy + MySQL
+# spec2code — FastAPI + SQLAlchemy + MySQL
 
-A backend system (AI Agent Factory v2) built with **FastAPI**, **SQLAlchemy** (configured for **MySQL**), **Pydantic v2**, **LangChain/LangGraph**, **ChromaDB** for vector store/RAG, Server-Sent Events (SSE) telemetry, and WebSockets for Human-In-The-Loop (HITL) execution.
+A backend system (spec2code) built with **FastAPI**, **SQLAlchemy** (configured for **MySQL**), **Pydantic v2**, **LangChain/LangGraph**, **ChromaDB** for vector store/RAG, Server-Sent Events (SSE) telemetry, and WebSockets for Human-In-The-Loop (HITL) execution.
 
 ---
 
@@ -18,7 +18,7 @@ Copy `.env.example` to `.env` or edit `.env` directly to configure your MySQL co
 
 ```ini
 # Application Settings
-APP_NAME="AI Agent Factory v2"
+APP_NAME="spec2code"
 DEBUG=True
 API_V1_STR="/api/v1"
 

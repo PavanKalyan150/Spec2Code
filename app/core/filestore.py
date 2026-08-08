@@ -38,4 +38,21 @@ class FileStore:
             f.write(content)
         return target_path
 
+    def read_generated_files(self, project_id: str, run_id: str):
+        code_dir = self.get_code_dir(project_id, run_id)
+        if not code_dir.exists():
+            return []
+        
+        files = []
+        for file_path in code_dir.rglob("*"):
+            if file_path.is_file():
+                rel_path = file_path.relative_to(code_dir).as_posix()
+                try:
+                    with open(file_path, "r", encoding="utf-8") as f:
+                        content = f.read()
+                    files.append({"path": rel_path, "content": content})
+                except Exception:
+                    pass
+        return files
+
 file_store = FileStore()

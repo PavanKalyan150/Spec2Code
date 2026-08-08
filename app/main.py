@@ -61,7 +61,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    description="Backend AI Agent Factory system in FastAPI with SQLAlchemy and MySQL integration.",
+    description="Backend spec2code system in FastAPI with SQLAlchemy and MySQL integration.",
     version="2.0.0",
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     docs_url="/docs",

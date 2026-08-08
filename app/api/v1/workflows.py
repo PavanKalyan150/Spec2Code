@@ -137,6 +137,8 @@ def resume_hitl_run(
     db.refresh(run)
     return run
 
+from app.core.filestore import file_store
+
 @router.get("/runs/{run_id}/usage")
 def get_run_usage(
     project_id: str,
@@ -161,4 +163,18 @@ def get_run_usage(
                 "cost_usd": u.cost_usd
             } for u in usages
         ]
+    }
+
+@router.get("/runs/{run_id}/code")
+def get_run_generated_code(
+    project_id: str,
+    run_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    files = file_store.read_generated_files(project_id, run_id)
+    return {
+        "run_id": run_id,
+        "project_id": project_id,
+        "files": files
     }

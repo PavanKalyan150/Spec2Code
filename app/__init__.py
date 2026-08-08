@@ -1,1 +1,1 @@
-# AI Agent Factory v2 Package
+# spec2code Package

@@ -3,7 +3,7 @@ from typing import Optional
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
-    APP_NAME: str = "AI Agent Factory v2"
+    APP_NAME: str = "spec2code"
     DEBUG: bool = True
     API_V1_STR: str = "/api/v1"
     
