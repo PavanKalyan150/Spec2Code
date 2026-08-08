@@ -52,6 +52,17 @@ def trigger_planning_workflow(
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
+    req_run = db.query(WorkflowRun).filter(
+        WorkflowRun.project_id == project_id,
+        WorkflowRun.workflow_type == "requirements",
+        WorkflowRun.status == "completed"
+    ).first()
+    if not req_run:
+        raise HTTPException(
+            status_code=400,
+            detail="Requirement Gathering workflow must be completed and approved before starting Planning."
+        )
+
     run_id = str(uuid.uuid4())
     run = WorkflowRun(
         id=run_id,
@@ -117,9 +128,10 @@ def resume_hitl_run(
 
     if req.action == "approve":
         run.status = "completed"
+        run.error_message = None
     elif req.action == "reject":
-        run.status = "running"
-        run.error_message = f"Rejected with feedback: {req.feedback}"
+        run.status = "failed"
+        run.error_message = f"Rejected with feedback: {req.feedback or 'No feedback provided'}"
     
     db.commit()
     db.refresh(run)

@@ -54,7 +54,8 @@ Extracted from project documents for project `{project_id}`.
             completion_tokens=420
         )
 
-        run.status = "completed"
+        run.status = "paused"
+        run.checkpoint_id = f"hitl_req_approval_{run_id}"
         run.result_artifact = requirements_md
         db.commit()
         return run
